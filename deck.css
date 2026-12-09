@@ -235,21 +235,12 @@ section.withprint .lead { margin-bottom: 20px; }
 .tt.big .ttcol .th { line-height: 72px; font-size: 36px; }
 
 /* ---------- quiz beats: countdown, reveal, lightning round ---------- */
-@property --s { syntax: '<integer>'; inherits: false; initial-value: 0; }
 .qhead { align-items: center; }
-.timer { margin-left: auto; display: flex; align-items: center; gap: 16px; position: relative; flex-shrink: 0; }
-.timer b { font-family: var(--label); font-weight: 400; font-size: 64px; line-height: 1; width: 64px; text-align: right; color: var(--ink); counter-reset: s var(--s); --s: var(--secs); }
-.timer b::after { content: counter(s); }
-.timer i { display: block; position: relative; width: 210px; height: 24px; background: rgba(43, 82, 13, 0.16); }
-.timer i::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #f2c94c, var(--lime) 50%, var(--violet)); transform-origin: 0 50%; }
-.timer i, .timer i::before { -webkit-mask: repeating-linear-gradient(90deg, #000 0 17px, transparent 17px 21px); mask: repeating-linear-gradient(90deg, #000 0 17px, transparent 17px 21px); }
-.timer::after { content: 'Time!'; position: absolute; right: -14px; top: -20px; font-family: var(--label); font-size: 40px; letter-spacing: 2px; line-height: 1; color: var(--cream); background: var(--violet); padding: 8px 14px 4px; opacity: 0; transform: rotate(-6deg); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3); }
 .opts p { transition: color 0.35s ease-out; }
 .opts p[data-ok] span { background: linear-gradient(var(--lime), var(--lime)) no-repeat 0 92% / 0% 58%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 6px; margin: 0 -6px; transition: background-size 0.5s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1); }
 section.quiz:has(.ans.visible) .opts p[data-ok] span { background-size: 100% 58%; }
 section.quiz:has(.ans.visible) .opts p[data-ok] { font-weight: 700; }
 section.quiz:has(.ans.visible) .opts p:not([data-ok]) { color: rgba(31, 61, 10, 0.34); }
-section.quiz:has(.ans.visible) .timer, section.quiz:has(.stamp.visible) .timer { opacity: 0.35; transition: opacity 0.4s; }
 .ans { position: relative; }
 /* pixel burst off the answer card, in the deck's violet, lime and yellow */
 .ans::before { content: ''; position: absolute; left: 0; top: 0; width: 12px; height: 12px; opacity: 0; pointer-events: none;
@@ -277,11 +268,6 @@ section.lightning .q { font-size: 32px; margin: 0 0 18px; }
 .stamp.fragment.visible { opacity: 1; transform: rotate(-4deg) scale(1); transition: opacity 0.15s ease-out, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .timer b { animation: count calc(var(--secs) * 1s) steps(var(--secs), end) 0.6s forwards, urge 0.5s ease-in-out calc(var(--secs) * 1s - 4.4s) 8 alternate; }
-  .timer i::before { animation: fuse calc(var(--secs) * 1s) linear 0.6s forwards; }
-  .timer::after { animation: stampin 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--secs) * 1s + 0.6s) forwards; }
-  section.quiz:has(.ans.visible) .timer *, section.quiz:has(.ans.visible) .timer::after,
-  section.quiz:has(.stamp.visible) .timer *, section.quiz:has(.stamp.visible) .timer::after { animation-play-state: paused; }
   .ans.visible::before { animation: burst 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s; }
   section.quiz:has(.ans.visible) .mascot { animation: cheer 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
   section.quiz:has(.ans.visible) p.vq { animation: flip 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -292,11 +278,6 @@ section.lightning .q { font-size: 32px; margin: 0 0 18px; }
   .lr:nth-child(2) { animation-delay: 0.08s; } .lr:nth-child(3) { animation-delay: 0.16s; } .lr:nth-child(4) { animation-delay: 0.24s; }
   .lr:nth-child(5) { animation-delay: 0.32s; } .lr:nth-child(6) { animation-delay: 0.4s; }
 }
-@media (prefers-reduced-motion: reduce) { .timer { display: none; } }
-@keyframes count { from { --s: var(--secs); } to { --s: 0; } }
-@keyframes fuse { to { transform: scaleX(0); } }
-@keyframes urge { to { color: var(--violet); transform: scale(1.18); } }
-@keyframes stampin { from { opacity: 0; transform: rotate(-14deg) scale(1.8); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
 @keyframes burst { 0% { opacity: 1; transform: translate(0, 30px) scale(0.3); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(0, -10px) scale(1); } }
 @keyframes cheer { 40% { transform: translate(0, -46px) rotate(-6deg); } }
 @keyframes flip { from { transform: rotateX(90deg); } }
@@ -305,3 +286,34 @@ section.lightning .q { font-size: 32px; margin: 0 0 18px; }
 .bigsimp .simp .sx { font-size: 46px; margin-bottom: 16px; }
 .bigsimp .simp .ss { font-size: 40px; line-height: 1.6; }
 .bigsimp .simp .sw { font-size: 28px; margin-top: 18px; }
+
+/* ---------- quiz countdown: a pinned sticker that starts on the presenter's click ---------- */
+@property --s { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@property --p { syntax: '<number>'; inherits: true; initial-value: 100; }
+.timer { position: absolute; left: 1404px; top: 54px; width: 224px; height: 224px; border-radius: 50%; background: var(--block); box-shadow: 0 18px 32px rgba(8, 18, 3, 0.42), 0 2px 4px rgba(8, 18, 3, 0.3); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; --p: 100; }
+.timer.fragment, .timer.fragment.visible { opacity: 1; transform: rotate(-5deg); transition: none; }
+.timer::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: conic-gradient(var(--lime) calc(var(--p) * 1%), rgba(238, 243, 212, 0.13) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px)); mask: radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px)); }
+.timer b { font-family: var(--label); font-weight: 400; font-size: 108px; line-height: 0.86; color: var(--cream); margin-top: 18px; counter-reset: s var(--s); --s: var(--secs); }
+.timer b::after { content: counter(s); }
+.timer i { font-family: var(--label); font-style: normal; font-size: 24px; letter-spacing: 5px; line-height: 1; color: var(--lime); margin-top: 6px; }
+.timer i::after { content: 'Seconds'; }
+.timer:not(.visible) i::after { content: 'Ready?'; }
+.timer::after { content: 'Time!'; position: absolute; inset: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--label); font-size: 74px; letter-spacing: 2px; color: var(--ink); background: #f2c94c; opacity: 0; }
+section.quiz:has(.ans.visible) .timer, section.quiz:has(.stamp.visible) .timer { opacity: 0.55; }
+@media (prefers-reduced-motion: no-preference) {
+  .timer { animation: tagin 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.5s both, drain calc(var(--secs) * 1s) linear forwards, hot 0.3s linear calc(var(--secs) * 1s - 5s) forwards; animation-play-state: running, paused, paused; }
+  .timer b { animation: count calc(var(--secs) * 1s) steps(var(--secs), end) forwards, shake 0.25s ease-in-out calc(var(--secs) * 1s - 5s) 20 alternate; animation-play-state: paused; }
+  .timer i { animation: beep 1s steps(1) calc(var(--secs) * 1s - 5s) 5; animation-play-state: paused; }
+  .timer::after { animation: timeup 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--secs) * 1s) forwards; animation-play-state: paused; }
+  .timer.visible, .timer.visible b, .timer.visible i, .timer.visible::after { animation-play-state: running; }
+  section.quiz:has(.ans.visible) .timer, section.quiz:has(.ans.visible) .timer b, section.quiz:has(.ans.visible) .timer i, section.quiz:has(.ans.visible) .timer::after,
+  section.quiz:has(.stamp.visible) .timer, section.quiz:has(.stamp.visible) .timer b, section.quiz:has(.stamp.visible) .timer i, section.quiz:has(.stamp.visible) .timer::after { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) { .timer { display: none; } }
+@keyframes tagin { from { opacity: 0; transform: rotate(-24deg) scale(1.5); } to { opacity: 1; transform: rotate(-5deg) scale(1); } }
+@keyframes drain { from { --p: 100; } to { --p: 0; } }
+@keyframes hot { to { background: #6e2bb0; } }
+@keyframes count { from { --s: var(--secs); } to { --s: 0; } }
+@keyframes shake { from { transform: translate(-3px, 0) rotate(-3deg); } to { transform: translate(3px, 0) rotate(3deg) scale(1.08); } }
+@keyframes beep { to { color: #f2c94c; } }
+@keyframes timeup { from { opacity: 0; transform: scale(1.7) rotate(-14deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
