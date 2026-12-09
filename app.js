@@ -43,6 +43,7 @@
     else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
     else if (k === 'n' || k === 'N') { notes.hidden = !notes.hidden; renderNotes(); }
     else if (k === '?' || k === 'h') help.hidden = !help.hidden;
+    else if (k === 't' || k === 'T') slides[i].querySelectorAll('.timer').forEach(t => t.replaceWith(t.cloneNode(true)));
     else if (k === 'Escape') { notes.hidden = true; help.hidden = true; }
   });
 
