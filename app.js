@@ -10,7 +10,10 @@
   const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); deck.style.transform = `scale(${s})`; };
   addEventListener('resize', fit); fit();
 
-  const frags = n => [...slides[n].querySelectorAll('.fragment')];
+  // fragments in Slides order: numbered ones first (lowest first), then file order; one number is one click
+  const idx = f => (f.dataset.fragmentIndex === undefined ? Infinity : +f.dataset.fragmentIndex);
+  const frags = n => [...slides[n].querySelectorAll('.fragment')].map((f, k) => [f, k]).sort((a, b) => idx(a[0]) - idx(b[0]) || a[1] - b[1]).map(a => a[0]);
+  const step = (list, f) => (idx(f) === Infinity ? [f] : list.filter(x => idx(x) === idx(f)));
   const preload = n => { for (const k of [n + 1, n + 2]) slides[k]?.querySelectorAll('img').forEach(im => { if (!im.complete) im.loading = 'eager'; }); };
 
   function show(n, revealAll = false) {
@@ -26,17 +29,21 @@
     renderNotes(); preload(i); wake();
   }
   function next() {
-    const f = frags(i).find(x => !x.classList.contains('visible'));
+    const list = frags(i), f = list.find(x => !x.classList.contains('visible'));
     if (!f) return show(i + 1);
-    f.classList.add('visible');
-    if (f.matches('.timer')) tone(660, 0.12, 0.1);
+    const g = step(list, f).filter(x => !x.classList.contains('visible'));
+    g.forEach(x => x.classList.add('visible'));
+    if (g.some(x => x.closest('.timer'))) tone(660, 0.12, 0.1);
   }
-  // stepping back over a quiz timer resets it, ready to start again
   function prev() {
-    const v = frags(i).filter(x => x.classList.contains('visible'));
+    const list = frags(i), v = list.filter(x => x.classList.contains('visible'));
     if (!v.length) return show(i - 1, true);
-    const f = v.at(-1); f.classList.remove('visible');
-    if (f.matches('.timer')) f.replaceWith(f.cloneNode(true));
+    step(list, v.at(-1)).forEach(x => x.classList.remove('visible'));
+  }
+  // T: run the timer on this slide again from the top
+  function restartTimer() {
+    const t = slides[i].querySelectorAll('.timer .fragment');
+    t.forEach(x => x.classList.remove('visible')); void slides[i].offsetWidth; t.forEach(x => x.classList.add('visible'));
   }
 
   // quiz timer sound: CSS drives the countdown, its animation events drive the ticks and the buzzer
@@ -50,9 +57,11 @@
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + secs);
   }
   const onSlide = e => e.target.closest('section.on');
-  deck.addEventListener('animationstart', e => { if (e.animationName === 'beep' && onSlide(e)) tone(880, 0.07); });
-  deck.addEventListener('animationiteration', e => { if (e.animationName === 'beep' && onSlide(e)) tone(880, 0.07); });
-  deck.addEventListener('animationend', e => { if (e.animationName === 'count' && onSlide(e)) { tone(220, 0.7, 0.12, 'sawtooth'); tone(165, 0.7, 0.12, 'sawtooth'); } });
+  deck.addEventListener('animationstart', e => {
+    if (!onSlide(e)) return;
+    if (e.animationName === 'tick' && e.target.matches('.hot')) tone(880, 0.07);
+    if (e.animationName === 'timeup') { tone(220, 0.7, 0.12, 'sawtooth'); tone(165, 0.7, 0.12, 'sawtooth'); }
+  });
   function renderNotes() {
     if (notes.hidden) return;
     const a = slides[i].querySelector('aside');
@@ -69,7 +78,7 @@
     else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
     else if (k === 'n' || k === 'N') { notes.hidden = !notes.hidden; renderNotes(); }
     else if (k === '?' || k === 'h') help.hidden = !help.hidden;
-    else if (k === 't' || k === 'T') slides[i].querySelectorAll('.timer').forEach(t => { const c = t.cloneNode(true); c.classList.add('visible'); t.replaceWith(c); });
+    else if (k === 't' || k === 'T') restartTimer();
     else if (k === 'm' || k === 'M') muted = !muted;
     else if (k === 'Escape') { notes.hidden = true; help.hidden = true; }
   });
