@@ -1,0 +1,35 @@
+/* Standalone presenter shell around the Slides markup. */
+html, body { margin: 0; height: 100%; background: #0b1407; overflow: hidden; }
+body { -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+::selection { background: #a6e22e; color: #1f3d0a; }
+
+#deck { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px; transform-origin: 50% 50%; }
+#deck > section { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: none; box-sizing: border-box; isolation: isolate; }
+/* Slides paints pinned backdrops under the flow content; browsers paint them over it */
+#deck > section > .plate, #deck > section > .num { z-index: -1; }
+#deck > section.on { display: flex; }
+#deck aside { display: none; }
+#deck .pg::after { content: none; }
+
+/* Slides' element defaults, at zero specificity so deck.css wins */
+:where(#deck) :where(h1, h2, h3, p, ul, ol, table) { margin: 0; }
+:where(#deck) :where(h1, h2, h3) { font-weight: 600; }
+:where(#deck) :where(table) { border-collapse: collapse; }
+:where(#deck) :where(th, td) { padding: 0.35em 0.6em; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(31, 61, 10, 0.22); }
+#deck img { -webkit-user-drag: none; user-select: none; }
+#deck .ico { display: block; }
+#deck .print { box-sizing: content-box; }
+
+/* chrome: thin progress bar, counter, notes */
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(238, 243, 212, 0.08); z-index: 5; }
+#bar i { display: block; height: 100%; width: 0; background: #a6e22e; transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+#count { position: fixed; right: 18px; bottom: 14px; font: 600 14px/1 "Bebas Neue", sans-serif; letter-spacing: 2px; color: #eef3d4; opacity: 0; transition: opacity 0.4s; z-index: 5; pointer-events: none; }
+body.awake #count { opacity: 0.75; }
+body.idle { cursor: none; }
+#notes { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(980px, 92vw); max-height: 34vh; overflow: auto; box-sizing: border-box; padding: 18px 22px; background: rgba(11, 20, 7, 0.92); color: #eef3d4; font: 400 18px/1.5 "Courier Prime", monospace; border: 1px solid rgba(166, 226, 46, 0.5); z-index: 6; }
+#notes b { font: 400 16px "Bebas Neue", sans-serif; letter-spacing: 2px; color: #a6e22e; display: block; margin-bottom: 6px; }
+#help { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); padding: 10px 18px; background: rgba(11, 20, 7, 0.9); color: #eef3d4; font: 400 15px/1.4 "Courier Prime", monospace; border: 1px solid rgba(166, 226, 46, 0.4); z-index: 6; }
+#help p { margin: 0; }
+#help b { color: #a6e22e; font-weight: 700; }
+#notes[hidden], #help[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { #bar i { transition: none; } }
